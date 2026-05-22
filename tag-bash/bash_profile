@@ -27,8 +27,9 @@ export XDG_CONFIG_HOME="${HOME}/.config"
 export XDG_DATA_HOME="${HOME}/.local/share"
 export XDG_STATE_HOME="${HOME}/.local/state"
 
-# VDAPU
-export VDPAU_DRIVER=radeonsi
+# VDPAU
+# new mesa use VA-API alt it, need install libvdpau-va-gl
+export VDPAU_DRIVER=va_gl   # old mesa(version < 25) use radeonsi
 
 #######################
 #                     #

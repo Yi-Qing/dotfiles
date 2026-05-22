@@ -18,6 +18,7 @@ alias nm='nm -g'
 alias enca='enca -L zh_CN'
 alias wdiff='wdiff -n'
 alias scrcpy="scrcpy --power-off-on-close --turn-screen-off --stay-awake --no-clipboard-autosync &"
+alias radeontop="radeontop -c"
 
 # for fast run
 alias cl='clear'
