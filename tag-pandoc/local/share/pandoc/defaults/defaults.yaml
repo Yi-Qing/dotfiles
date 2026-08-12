@@ -1,0 +1,27 @@
+from: gfm
+to: pdf
+pdf-engine: typst
+
+template: catppuccin.typst
+
+variables:
+  # latte, frappe, macchiato, mocha
+  flavor: macchiato
+
+  # mainfont: Noto Serif CJK SC
+  codefont: JetBrains Mono NL
+  fontsize: 15pt
+
+  lang: zh
+  region: CN
+
+  papersize: a4
+  columns: 1
+
+  margin:
+    top: 1.5cm
+    bottom: 1.5cm
+    left: 1.5cm
+    right: 1.5cm
+
+  page-numbering: "1"
