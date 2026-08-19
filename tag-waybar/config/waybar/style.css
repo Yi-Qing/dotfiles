@@ -1,6 +1,6 @@
 * {
-    font-family: SymbolsNerdFontMono, JetBrainsMono, SourceHanSansCN, monospace;   /* sans-serif */
-    font-size: 9pt;
+    font-family: JetBrainsMonoNerdFontPropo, SourceHanSansCN, monospace;   /* sans-serif */
+    font-size: 11pt;
     border: none;
     border-radius: 0;
     min-height: 0;
@@ -41,16 +41,15 @@ tooltip {
     border-top: 2pt solid #3eede7;
 }
 
-#mpd,
+#mpd {
+    border-left: 1pt solid rgba(31, 0, 86, 0.5);
+}
+
 #custom-clock
 {
     padding-left: 2pt;
     padding-right: 2pt;
     background: rgba(57, 82, 96, 0.8);
-}
-
-#mpd {
-    border-left: 1pt solid rgba(31, 0, 86, 0.5);
 }
 
 #network,
