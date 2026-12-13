@@ -118,8 +118,13 @@
     },
     {
         "key": "ctrl+alt+c",
-        "command": "workbench.view.extension.marscode"
+        "command": "fittencode.startChat",
+        "when": "false"
+    },
+    {
+        "key": "ctrl+meta+c",
+        "command": "-fittencode.startChat",
+        "when": "false"
     }
 ]
 // vi:ft=jsonc
-
