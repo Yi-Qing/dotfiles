@@ -100,7 +100,7 @@ alias ipinfo='tsocks curl ipinfo.io' # or url as cip.cc
 
 # rcm
 _lsrc() {
-    RCRC=${HOME}/.config/rcm/rcrc /usr/bin/lsrc "$@" | column -s ":" -t
+    RCRC=${HOME}/.config/rcm/rcrc \lsrc "$@" | column -s ":" -t
 }
 alias lsrc='_lsrc'
 alias mkrc='RCRC=${HOME}/.config/rcm/rcrc mkrc'

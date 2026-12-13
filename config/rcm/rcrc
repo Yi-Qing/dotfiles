@@ -1,0 +1,3 @@
+TAGS="bash nvim"
+EXCLUDES="tag-install tag-system"
+
