@@ -10,7 +10,7 @@ config.bold_brightens_ansi_colors = "BrightOnly" -- or "No"
 -- font
 config.font = wezterm.font_with_fallback {
     { family = 'JetBrainsMono Nerd Font Mono', weight = 'Light' },
-    { family = '思源黑体 CN', weight = 'Light' },
+    { family = 'Source Han Sans CN', weight = 'Light' },
     'Noto Color Emoji',
 }
 config.font_size = 16
