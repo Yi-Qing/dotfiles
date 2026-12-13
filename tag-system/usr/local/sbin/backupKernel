@@ -1,0 +1,30 @@
+#!/bin/sh
+
+backup_kernel()
+{
+    cp /boot/initramfs-linux.img /boot/initramfs-linux-fallback.img
+    cp /boot/vmlinuz-linux /boot/vmlinuz-linux-fallback
+    KVERN=$(uname -r)
+    cp -R "/boot/modules/${KVERN}" /tmp/modules-fallback
+    find /boot/modules -mindepth 1 -maxdepth 1 ! -name "$KVERN" -exec rm -rf {} +
+    unset KVERN
+}
+
+restore_modules()
+{
+    KVERN=$(uname -r)
+    mv /tmp/modules-fallback "/boot/modules/${KVERN}"
+    unset KVERN
+}
+
+if [ $# -ne 1 ]; then
+    echo "usage: $0 pre/post"
+else
+    if [ "$1" = "pre" ]; then
+        backup_kernel
+    elif [ "$1" = "post" ]; then
+        restore_modules
+    else
+        echo "usage: $0 pre/post"
+    fi
+fi

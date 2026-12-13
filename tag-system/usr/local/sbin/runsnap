@@ -1,91 +1,119 @@
-#!/bin/sh
+#!/bin/bash
 
-FS_PARTUUID="4557ab72-841f-af4d-a987-640d477f835f"
+FS_PARTUUID=$(blkid -s PARTUUID -o value "$(blkid -L Arch)")
+if [ -z "${FS_PARTUUID}" ]; then
+    echo "FS_PARTUUID is empty"
+    exit 1
+fi
 
 snap_clean()
 {
-    # only keep 49 root partion snap
-    mount PARTUUID=${FS_PARTUUID} /.snapshots/
-    snapCnt=$(find /.snapshots/snapshot -maxdepth 1 -name "auto_back@*" | wc -l)
-    if [ "${snapCnt}" -ge 30 ];	then
-        find /.snapshots/snapshot -maxdepth 1 -name "auto_back@*" | sort -r | sed -n '30,$p' | xargs -I {} btrfs subvolume delete {}
+    mount PARTUUID="${FS_PARTUUID}" /.snapshots/
+
+    # only keep 29 root and 9 home partion snap
+    if [ -d /.snapshots/snapshot/rootfs ]; then
+        snapCnt=$(find /.snapshots/snapshot/rootfs -maxdepth 1 -name "*" | wc -l)
+        if [ "${snapCnt}" -ge 29 ]; then
+            find /.snapshots/snapshot/rootfs -maxdepth 1 -name "*" | sort -r | sed -n '29,$p' | xargs -I {} btrfs subvolume delete {}
+        fi
     fi
+
+    if [ -d /.snapshots/snapshot/homefs ]; then
+        snapCnt=$(find /.snapshots/snapshot/home -maxdepth 1 -name "*" | wc -l)
+        if [ "${snapCnt}" -ge 9 ]; then
+            find /.snapshots/snapshot/home -maxdepth 1 -name "*" | sort -r | sed -n '9,$p' | xargs -I {} btrfs subvolume delete {}
+        fi
+    fi
+
     umount /.snapshots
 }
 
-snap_kernel()
+_get_snap()
 {
-    cp /boot/initramfs-linux.img /boot/initramfs-linux-bak.img
-    cp /boot/vmlinuz-linux /boot/vmlinuz-linux-bak
+    if [ $# -ne 1 ]; then
+        echo "need one argument of your partition like: rootfs/home"
+        return
+    fi
 
-    # select rootfs, which have the old version kernel modules
-    mount PARTUUID=${FS_PARTUUID} /.snapshots/
-    selectStr=$(find /.snapshots/snapshot -maxdepth 1 -name "auto_back@*" | sort -r | head -n 1)
-    rm -rf /.snapshots/snapshot/@ro
-    # ln -sf "${selectStr}" /.snapshots/snapshot/@ro
-    ln -sf "$(basename """${selectStr}""")" /.snapshots/snapshot/@ro
-    umount /.snapshots
+    mapfile -t snaps < <(
+        btrfs subvolume list -st / \
+        | awk -v pfx="snapshot/$1/" 'NR>2 && index($NF, pfx) == 1 { print $NF }'
+    )
+    # mapfile -t snaps < <(btrfs subvolume list -st / \
+    #     | awk 'NR>2 && $NF ~ /^snapshot\/$1\// {print $NF}')
+
+    PS3="input the rootfs snapshot you want to restore: "
+    select snap in "${snaps[@]}"; do
+        [ -n "$snap" ]
+        echo "$snap"
+        break
+    done
 }
 
-snap_reback()
+snap_restore()
 {
-    cp /boot/initramfs-linux-bak.img /boot/initramfs-linux.img
-    cp /boot/vmlinuz-linux-bak /boot/vmlinuz-linux
+    if [ $# -ne 1 ]; then
+        echo "need one argument of your partition like: rootfs/home"
+        return
+    fi
 
-    # select rootfs, which have the old version kernel modules
-    mount PARTUUID=${FS_PARTUUID} /.snapshots/
-    back=$(readlink /.snapshots/snapshot/@ro)
-    echo "will back snapshot $back"
-    btrfs subvolume delete /.snapshots/@
-    btrfs subvolume snapshot "/.snapshots/snapshot/$back" /.snapshots/@
+    local back=""
+    local restore=""
+    if [ "$1" = "rootfs" ]; then
+        restore=$(_get_snap "rootfs")
+        back="@"
+    elif [ "$1" = "home" ]; then
+        restore=$(_get_snap "home")
+        back="home"
+    else
+        echo "usage: $0 <root/home/restore_root/restore_home>"
+        return
+    fi
+
+    mount PARTUUID="${FS_PARTUUID}" /.snapshots/
+
+    echo "will restore snapshot $back by $restore"
+    btrfs subvolume delete /.snapshots/$back
+    btrfs subvolume snapshot "/.snapshots/$restore" /.snapshots/$back
+
     umount /.snapshots
 }
 
 snap_root()
 {
-    mount PARTUUID=${FS_PARTUUID} /.snapshots/
+    mount PARTUUID="${FS_PARTUUID}" /.snapshots/
+    mkdir -p /.snapshots/snapshot/rootfs
     timeStr=$(date +%F_%T)
-    btrfs subvolume snapshot -r /.snapshots/@ /.snapshots/snapshot/auto_back@"${timeStr}"
-    umount /.snapshots
-    snap_clean
-}
-
-snap_root_tmp()
-{
-    mount PARTUUID=${FS_PARTUUID} /.snapshots/
-    if [ -e /.snapshots/snapshot/root_tmp ];	then
-        btrfs subvolume delete /.snapshots/snapshot/root_tmp
+    btrfs subvolume snapshot -r /.snapshots/@ /.snapshots/snapshot/rootfs/"${timeStr}"
+    if [ "$(basename "$(readlink /.snapshots/@ro)" | cut -d'_' -f1)" != "$(date +%F)" ]; then
+        rm -rf /.snapshots/@ro
+        ln -sf snapshot/rootfs/"${timeStr}" /.snapshots/@ro
     fi
-    btrfs subvolume snapshot /.snapshots/@ /.snapshots/snapshot/root_tmp
     umount /.snapshots
 }
 
 snap_home()
 {
-    mount PARTUUID=${FS_PARTUUID} /.snapshots/
-    if [ -e /.snapshots/snapshot/home_ro ];	then
-        btrfs subvolume delete /.snapshots/snapshot/home_ro
-    fi
-    btrfs subvolume snapshot -r /.snapshots/home /.snapshots/snapshot/home_ro
+    mount PARTUUID="${FS_PARTUUID}" /.snapshots/
+    mkdir -p /.snapshots/snapshot/home
+    timeStr=$(date +%F_%T)
+    btrfs subvolume snapshot -r /.snapshots/@ /.snapshots/snapshot/home/"${timeStr}"
     umount /.snapshots
 }
 
-if [ $# -ne 1 ];	then
-    echo "useage: $0 pacman/kernel/home/root/clean/reback"
+mkdir -p /.snapshots
+if [ $# -ne 1 ]; then
+    echo "usage: $0 <root/home/restore_root/restore_home>"
 else
-    if [ "$1" = "pacman" ];	then
-        snap_root
-    elif [ "$1" = "kernel" ];	then
-        snap_kernel
-    elif [ "$1" = "home" ];	then
-        snap_home
-    elif [ "$1" = "root" ];	then
-        snap_root_tmp
-    elif [ "$1" = "clean" ];	then
-        snap_clean
-    elif [ "$1" = "reback" ];	then
-        snap_reback
+    if [ "$1" = "root" ]; then
+        snap_root && snap_clean
+    elif [ "$1" = "home" ]; then
+        snap_home && snap_clean
+    elif [ "$1" = "restore_root" ]; then
+        snap_restore "rootfs"
+    elif [ "$1" = "restore_home" ]; then
+        snap_restore "home"
     else
-        echo "useage: $0 pacman/kernel/home/root/clean/reback"
+        echo "usage: $0 <root/home/restore_root/restore_home>"
     fi
 fi

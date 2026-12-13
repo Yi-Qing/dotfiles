@@ -3,9 +3,13 @@ Type=wlan
 
 [Network]
 DHCP=yes
+IPv6AcceptRA=yes
 IgnoreCarrierLoss=2s
-LinkLocalAddressing=ipv4
-IPv6AcceptRA=no
+LinkLocalAddressing=yes
+IPv6PrivacyExtensions=yes
 
 [DHCPv4]
 RoutMetric=20
+
+[DHCPv6]
+RoutMetric=25

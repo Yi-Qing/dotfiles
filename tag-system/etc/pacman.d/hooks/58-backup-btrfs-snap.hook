@@ -8,6 +8,6 @@ Target = *
 [Action]
 Description = "Back up the root partition"
 When = PreTransaction
-Exec = /usr/local/sbin/runsnap pacman
+Exec = /usr/local/sbin/runsnap root
 Depends = btrfs-progs
 AbortOnFail

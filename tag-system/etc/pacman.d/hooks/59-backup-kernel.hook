@@ -1,4 +1,4 @@
-# Backup old kernel files
+# Backup old kernel and modules files
 [Trigger]
 Operation = Install
 Operation = Upgrade
@@ -6,7 +6,7 @@ Operation = Remove
 Type = Package
 Target = linux
 [Action]
-Description = "Backup old kernel files"
+Description = "Backup old kernel and modules files"
 When = PreTransaction
-Exec = /usr/local/sbin/runsnap kernel
+Exec = /usr/local/sbin/backupKernel pre
 Depends = coreutils
