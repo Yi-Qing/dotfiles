@@ -33,9 +33,20 @@ export _JAVA_OPTIONS=-Djava.util.prefs.userRoot="$XDG_CONFIG_HOME"/java
 export HISTFILE="$XDG_STATE_HOME"/bash/history
 export WGETRC="$XDG_CONFIG_HOME/wgetrc"
 
-# VDPAU
-# new mesa use VA-API alt it, need install libvdpau-va-gl
-export VDPAU_DRIVER=va_gl   # old mesa(version < 25) use radeonsi
+if [ -f /usr/lib/dri/nvidia_drv_video.so ]; then
+    # https://wiki.archlinux.org/title/Hardware_video_acceleration#Translation_layers
+    export CUDA_DISABLE_PERF_BOOST=1
+else
+    # https://wiki.archlinux.org/title/Hardware_video_acceleration#Configuring_VDPAU
+    export VDPAU_DRIVER=va_gl
+fi
+if [ -f /usr/lib/libvulkan_intel.so ];  then
+    # https://wiki.archlinux.org/title/Hardware_video_acceleration#Configuring_Vulkan_Video
+    export ANV_DEBUG=video-decode,video-encode
+fi
+
+# EDITOR
+export EDITOR="nvim"
 
 #######################
 #                     #

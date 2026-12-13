@@ -28,7 +28,6 @@ alias ff='fzf'
 alias tz='tsocks trans -t zh'
 alias qq='exit'
 alias po='poweroff'
-alias prime="DRI_PRIME=1"
 # alias upvolum='wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'
 # alias dnvolum='wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-'
 # alias getvolum='notify-send $(wpctl get-volume @DEFAULT_AUDIO_SINK@)'
@@ -96,7 +95,16 @@ noproxy() {
     echo "HTTP Proxy OFF";
 }
 
-alias ipinfo='tsocks curl ipinfo.io' # or url as cip.cc
+alias ipinfo='tsocks curl -s https://ip.zxq.co | jq' # or url as cip.cc
+
+# PRIME render offload
+prime() {
+    if command -v prime-run > /dev/null;    then
+        prime-run "$@"
+    else
+        DRI_PRIME=1 "$@"
+    fi
+}
 
 # rcm
 _lsrc() {
@@ -111,6 +119,20 @@ alias rcup='RCRC=${HOME}/.config/rcm/rcrc rcup'
 grepgbk() {
     env LANG=LC_ALL grep -rnP --color=auto "$(echo "$1" | iconv -f UTF8 -t GB18030)" "$2";
 }
+
+# sput() {
+#     # pv "$1" | smbclient //127.0.0.1/share -A ~/.smb/credentials -p 4445 -c "put - $2"
+#     pv "$1" | smbclient //192.168.1.5/share -A ~/.smb/credentials -p 445 -c "put - $2"
+# }
+# sget() {
+#     # scp -P 4422 -c aes128-ctr -o MACs=umac-64-etm@openssh.com -o Compression=no "me@127.0.0.1:/C:/Users/me/Desktop/share/$1" "$2"
+#     if [ -e "$2" ]; then
+#         /usr/bin/rm -i "$2"
+#     fi
+#     if [ ! -e "$2" ];   then
+#         smbget "smb://127.0.0.1:4445/share/$1" -b 1048576 -A ~/.smb/credentials -o "$2"
+#     fi
+# }
 
 # arch update pacman mirrorlists
 if [ -f /bin/pacman ];  then

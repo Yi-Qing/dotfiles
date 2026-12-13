@@ -1,4 +1,7 @@
-#!/bin/sh
+#!/bin/bash
+
+set -e
+OPENSSL_OPTIONS=(-aes128 -pbkdf2 -iter 100000 -salt -md sha256)
 
 do_compress() {
     out_name="$1"
@@ -12,8 +15,13 @@ do_compress() {
     echo "compress format: ${out_format}"
     echo "input files: ${in_files}"
     echo "tar options: $*"
+
     # default openssl enc -aes256 use `-md sha256`, can use sha512 get more secure and faster
-    tar --"${out_format}" -cf - "$in_files" "$@" | openssl enc -aes256 -base64 -pbkdf2 -salt > "${out_name}.tar.${out_format}".aes256.base64
+    if [ "$out_format" == "none" ]; then
+        tar -cf - "$in_files" "$@" | openssl enc "${OPENSSL_OPTIONS[@]}" > "${out_name}.tar.none.aes128"
+    else
+        tar --"${out_format}" -cf - "$in_files" "$@" | openssl enc "${OPENSSL_OPTIONS[@]}" > "${out_name}.tar.${out_format}.aes128"
+    fi
 }
 
 do_decompress() {
@@ -28,10 +36,14 @@ do_decompress() {
     echo "dec file: $dec_file"
     echo "tar options: $*"
 
-    compress_format=$(echo "$dec_file" | sed -n 's/.*\.tar\.\([^.]*\)\.aes256\.base64$/\1/p')
+    compress_format=$(echo "$dec_file" | sed -n 's/.*\.tar\.\([^.]*\)\.aes128$/\1/p')
     echo "compress format: $compress_format"
 
-    openssl enc -d -aes256 -base64 -pbkdf2 -salt -in "$dec_file" | tar --"$compress_format" -xf - "$@"
+    if [ "$compress_format" == "none" ]; then
+        openssl enc -d "${OPENSSL_OPTIONS[@]}" -in "$dec_file" | tar -xf - "$@"
+    else
+        openssl enc -d "${OPENSSL_OPTIONS[@]}" -in "$dec_file" | tar --"$compress_format" -xf - "$@"
+    fi
 }
 
 show_usage() {
@@ -40,7 +52,7 @@ show_usage() {
     echo "  Decompress: $(basename "$0") <dec> <dec_file> [tar_options]"
     echo ""
     echo "Compress format (for enc mode):"
-    echo "  zstd, gzip, xz, bzip2, lzip, lzma, lzop, compress"
+    echo "  zstd, none, lzop, gzip, xz, bzip2, lzip, lzma, compress"
     echo ""
 }
 
