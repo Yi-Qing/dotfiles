@@ -82,10 +82,10 @@ function gpu_intel() {
         local i915_force xe_force
         i915_force=$(printf '!%s,' "${xe_ids[@]}"); i915_force=${i915_force%,}
         xe_force=$(printf '%s,'  "${xe_ids[@]}"); xe_force=${xe_force%,}
-        sudo tee /etc/modprobe.d/intel_xe.conf >/dev/null <<CONF
-options i915 force_probe=${i915_force}
-options xe   force_probe=${xe_force}
-CONF
+        {
+            echo "options i915 force_probe=${i915_force}"
+            echo "options xe   force_probe=${xe_force}"
+        } | sudo tee /etc/modprobe.d/intel_xe.conf > /dev/null
     fi
 
     # install drivers
@@ -145,10 +145,20 @@ function init_mpd() {
     mpc random on
 }
 
+function init_flathub() {
+    flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    flatpak remote-modify --user flathub --url=https://mirrors.cernet.edu.cn/flathub
+}
+
+function init_rcm() {
+    rcup -t rcm
+    RCRC="${HOME}/.config/rcm/rcrc" rcup
+}
+
 install_app
-init_greetd
-init_mpd
 init_gpu
 
-rcup -t rcm
-RCRC="${HOME}/.config/rcm/rcrc" rcup
+init_greetd
+init_mpd
+init_flathub
+init_rcm
