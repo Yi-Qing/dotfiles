@@ -32,9 +32,9 @@ function init_pacman() {
     pacman -S \
         bash-completion bc bluez bluez-utils bottom brightnessctl dosfstools \
         downgrade efifs flatpak htop iwd lazygit libqalculate mandoc man-pages \
-        mpc mpd neovim nfs-utils nnn openssh paru patch pciutils pv rsync \
-        shellcheck-static smbclient sudo tinyxxd tlp tree usbutils wget \
-        xdg-user-dirs zram-generator
+        neovim nfs-utils nnn openssh paru patch pciutils pv rsync smbclient \
+        shellcheck-static sudo tinyxxd tlp tree usbutils wget xdg-user-dirs \
+        zram-generator sof-firmware alsa-ucm-conf
 
     ln -sf /usr/bin/nvim /usr/bin/vim
     ln -sf /usr/bin/nvim /usr/bin/vi

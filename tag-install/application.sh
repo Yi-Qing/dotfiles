@@ -1,39 +1,40 @@
 #!/bin/bash
 set -euo pipefail
 
-rcup -t rcm
-RCRC="${HOME}/.config/rcm/rcrc" rcup
+function install_app() {
+    sudo pacman -S \
+        adobe-source-han-sans-cn-fonts adobe-source-han-serif-cn-fonts chafa \
+        clang cowsay debugedit dmidecode dnsmasq elfutils engrampa exfatprogs \
+        fakeroot fcitx5-gtk fcitx5-nord fcitx5-qt fcitx5-rime ffmpegthumbnailer \
+        fuzzel fwupd firefox-i18n-zh-cn game-devices-udev glow greetd grim \
+        gucharmap gvfs jq hyprland imagemagick kvantum less lftp libadwaita \
+        libmtp lolcat lshw lsof lzop mako mate-polkit mpc mpd mpv-mpris \
+        mtpaint noto-fonts-emoji ntfsprogs nwg-look obs-studio openbsd-netcat \
+        oxygen-icons oxygen-icons-svg pandoc-bin passt pavucontrol pipewire-alsa \
+        pipewire-pulse python-ffmpeg-progress-yield python-flake8 python-pip \
+        python-pylint pqiv qemu-desktop qpwgraph qt6ct qt6-wayland rime-emoji \
+        slurp smartmontools socat swaybg swaylock swtpm tesseract-data-chi_sim \
+        tesseract-data-chi_sim_vert tesseract-data-eng tftp-hpa thunar-volman \
+        tio translate-shell tsocks ttf-jetbrains-mono-nerd tumbler typst unrar \
+        unzip v2raya virtio-win virt-manager virt-viewer waybar wezterm-git \
+        wl-clipboard xdg-desktop-portal-hyprland xorg-xrdb zathura-pdf-poppler 7zip
 
-sudo pacman -S \
-    adobe-source-han-sans-cn-fonts adobe-source-han-serif-cn-fonts chafa clang \
-    cowsay debugedit dmidecode dnsmasq elfutils engrampa exfatprogs fakeroot \
-    fcitx5-gtk fcitx5-nord fcitx5-qt fcitx5-rime ffmpegthumbnailer fuzzel fwupd \
-    firefox-i18n-zh-cn game-devices-udev glow greetd grim gucharmap gvfs jq \
-    hyprland imagemagick kvantum less lftp libadwaita libmtp lolcat lshw lsof \
-    lzop mako mate-polkit mpv-mpris mtpaint noto-fonts-emoji ntfsprogs nwg-look \
-    obs-studio openbsd-netcat oxygen-icons oxygen-icons-svg pandoc-bin passt \
-    pavucontrol pipewire-alsa pipewire-pulse python-ffmpeg-progress-yield \
-    python-flake8 python-pip python-pylint pqiv qemu-desktop qpwgraph qt6ct \
-    qt6-wayland rime-emoji slurp smartmontools socat swaybg swaylock swtpm \
-    tesseract-data-chi_sim tesseract-data-chi_sim_vert tesseract-data-eng \
-    tftp-hpa thunar-volman tio translate-shell tsocks ttf-jetbrains-mono-nerd \
-    tumbler typst unrar unzip v2raya virtio-win virt-manager virt-viewer \
-    waybar wezterm-git wl-clipboard xdg-desktop-portal-hyprland xorg-xrdb \
-    zathura-pdf-poppler 7zip
+    paru -S \
+        ventoy-bin vscodium-xdg-dir-patch
+}
 
-if ! grep -q wm_start /etc/pacman.conf;  then
-    admin_usr=$(id -nu 1000)
-    sudo tee -a /etc/greetd/config.toml >/dev/null <<CONF
-
-[initial_session]
-command = '/usr/bin/bash -c "bash /home/${admin_usr}/.local/bin/wm_start"'
-user = "${admin_usr}"
-CONF
-fi
-sudo systemctl enable greetd.service
-
-paru -S \
-    ventoy-bin vscodium-xdg-dir-patch
+function init_greetd() {
+    if ! grep -q wm_start /etc/pacman.conf;  then
+        admin_usr=$(id -nu 1000)
+        {
+            echo ""
+            echo "[initial_session]"
+            echo "command = '/usr/bin/bash -c \"bash /home/${admin_usr}/.local/bin/wm_start\"'"
+            echo "user = ${admin_usr}"
+        } | sudo tee -a /etc/greetd/config.toml > /dev/null
+    fi
+    sudo systemctl enable greetd.service
+}
 
 function gpu_amd() {
     gpus=$(lspci -d ::03xx -nn | grep -i '1002:' || true)
@@ -135,5 +136,19 @@ function init_gpu() {
     sudo mkinitcpio -P
 }
 
+function init_mpd() {
+    mkdir -p "${HOME}/.local/share/mpd"
+    systemctl enable --user mpd
+    mpc update
+    mpc listall | mpc add
+    mpc repeat on
+    mpc random on
+}
+
+install_app
+init_greetd
+init_mpd
 init_gpu
 
+rcup -t rcm
+RCRC="${HOME}/.config/rcm/rcrc" rcup
