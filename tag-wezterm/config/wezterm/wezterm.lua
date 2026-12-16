@@ -32,10 +32,18 @@ config.window_close_confirmation = "NeverPrompt"
 config.exit_behavior = "Close"
 
 -- Gpu rendering
-config.front_end = "WebGpu"
-config.webgpu_power_preference = "LowPower" -- iGPU
+config.front_end = "OpenGL"
+for _, gpu in ipairs(wezterm.gui.enumerate_gpus()) do
+    if gpu.backend == 'Vulkan' and gpu.device_type ~= 'Cpu' then
+        config.front_end = 'WebGpu'
+        -- config.webgpu_preferred_adapter = gpu
+        config.webgpu_power_preference = "LowPower"
+        break
+    end
+end
 
 -- Tab bar
+config.enable_tab_bar = false
 config.tab_bar_at_bottom = true
 config.show_tab_index_in_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
@@ -73,7 +81,7 @@ if true then
 end
 
 -- target cusomization
-if wezterm.target_triple == 'x86_64-pc-windows-msvc' then
+if wezterm.target_triple:find('^x86_64%-pc%-windows%-') then
     local windows = require 'windows'
     windows.apply(config)
 end
