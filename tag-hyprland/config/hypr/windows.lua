@@ -83,3 +83,16 @@ hl.window_rule({
     },
 })
 
+-- For firefox open bind to workspace 1
+hl.window_rule({
+    name = "firefox",
+    match = { class = "^(firefox)$" },
+    workspace = "1",
+})
+
+-- For codium open bind to workspace 1
+hl.window_rule({
+    name = "codium",
+    match = { class = "^(codium)$" },
+    workspace = "2",
+})
