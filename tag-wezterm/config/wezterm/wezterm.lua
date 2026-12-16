@@ -43,7 +43,6 @@ for _, gpu in ipairs(wezterm.gui.enumerate_gpus()) do
 end
 
 -- Tab bar
-config.enable_tab_bar = false
 config.tab_bar_at_bottom = true
 config.show_tab_index_in_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
