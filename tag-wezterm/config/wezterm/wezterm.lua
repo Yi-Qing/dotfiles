@@ -4,7 +4,10 @@ local config = wezterm.config_builder()
 -- config.automatically_reload_config = false
 
 -- theme
-config.color_scheme = 'synthwave'                -- or 'Isotope (base16)'
+-- 'Firefly Traditional' 'Hurtado (Gogh)' 'Modus Vivendi (Gogh)'
+-- 'Paul Millr (Gogh)' 'Nucolors (terminal.sexy)' 'Gnometerm (terminal.sexy)'
+-- 'PaulMillr' 'synthwave'
+config.color_scheme = 'Firefly Traditional'
 config.bold_brightens_ansi_colors = "BrightOnly" -- or "No"
 
 -- font
